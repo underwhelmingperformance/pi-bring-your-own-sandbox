@@ -1,0 +1,5 @@
+# actionlint does not know the ubuntu-26.04 runner label yet; declare it
+# here so the ubuntu v26 update passes the runner-label check.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

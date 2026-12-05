@@ -355,7 +355,7 @@ it.skipIf(process.env['BYOS_PACKAGE_TESTS'] !== '1').each(['5.0.5', '5.1.0'])(
 				peers: {
 					'@earendil-works/pi-coding-agent': '1.5.0',
 					typebox: '1.3.27',
-					vitest: '5.0.5 || 5.1.0'
+					vitest: '5.0.5 || 5.1.0 || 5.1'
 				},
 				optional: { vitest: { optional: true } },
 				pi: undefined,

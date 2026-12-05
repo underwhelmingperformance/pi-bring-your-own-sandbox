@@ -409,11 +409,7 @@ it.skipIf(process.env['BYOS_PACKAGE_TESTS'] !== '1').each(['5.0.5', '5.1.0'])(
 				new URL('fixtures/package/provider/provider.ts', import.meta.url),
 				path.join(provider, 'provider.ts')
 			);
-			await add(
-				host,
-				[compiler, '@types/node@24.12.2', 'typebox@1.4.7'],
-				true
-			);
+			await add(host, [compiler, '@types/node@24.12.2', 'typebox@1.4.7'], true);
 			await run(host, 'pnpm', ['exec', 'tsc']);
 			await run(host, process.execPath, ['check.js']);
 			await run(host, 'pnpm', ['exec', 'tsc', '--noEmit']);

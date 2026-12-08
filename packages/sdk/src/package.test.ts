@@ -160,7 +160,7 @@ it.skipIf(process.env['BYOS_DOCKER_TESTS'] !== '1')(
 			await project(consumer);
 			await add(consumer, [
 				packedArchive(stdout).filename,
-				'typebox@1.3.27',
+				'typebox@1.4.7',
 				'vitest@5.1.0'
 			]);
 
@@ -354,7 +354,7 @@ it.skipIf(process.env['BYOS_PACKAGE_TESTS'] !== '1').each(['5.0.5', '5.1.0'])(
 				dependencies: undefined,
 				peers: {
 					'@earendil-works/pi-coding-agent': '1.5.0',
-					typebox: '1.3.27',
+					typebox: '1.4.7',
 					vitest: '5.0.5 || 5.1.0'
 				},
 				optional: { vitest: { optional: true } },
@@ -409,11 +409,7 @@ it.skipIf(process.env['BYOS_PACKAGE_TESTS'] !== '1').each(['5.0.5', '5.1.0'])(
 				new URL('fixtures/package/provider/provider.ts', import.meta.url),
 				path.join(provider, 'provider.ts')
 			);
-			await add(
-				host,
-				[compiler, '@types/node@24.12.2', 'typebox@1.3.27'],
-				true
-			);
+			await add(host, [compiler, '@types/node@24.12.2', 'typebox@1.4.7'], true);
 			await run(host, 'pnpm', ['exec', 'tsc']);
 			await run(host, process.execPath, ['check.js']);
 			await run(host, 'pnpm', ['exec', 'tsc', '--noEmit']);

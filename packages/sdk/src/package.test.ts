@@ -297,8 +297,8 @@ it.skipIf(process.env['BYOS_PACKAGE_TESTS'] !== '1').each(['5.0.5', '5.1.0'])(
 			await add(host, [
 				guardTarball,
 				tarball,
-				'@earendil-works/pi-coding-agent@1.5.0',
-				'@earendil-works/pi-ai@1.5.0'
+				'@earendil-works/pi-coding-agent@1.8.0',
+				'@earendil-works/pi-ai@1.8.0'
 			]);
 			await add(provider, [tarball]);
 

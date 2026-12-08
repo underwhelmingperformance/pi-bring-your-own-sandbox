@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises';
 
 import type { InlineExtension } from '@earendil-works/pi-coding-agent';
 import { createReadTool } from '@earendil-works/pi-coding-agent';
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
 import { snapshotBackend } from './backend-snapshot.js';
 import { SandboxBroker } from './broker.js';
@@ -455,13 +455,15 @@ it('recreates the broker on Pi reload and leaves raw disposal cleanup to the emb
 	});
 });
 
-it.each([
-	{ failsCleanup: true, isBusy: false },
-	{ failsCleanup: false, isBusy: false },
-	{ failsCleanup: true, isBusy: true }
-])(
-	'reports cleanup during Pi shutdown: failure $failsCleanup, active turn $isBusy',
-	async ({ failsCleanup, isBusy }) => {
+// Pi 1.5.1 (earendil-works/pi#9126) made AgentSessionRuntime.dispose() abort
+// the session and wait for it to go idle before emitting session_shutdown, so
+// a shutdown while a turn is active is no longer reachable through
+// runtime.dispose(): a permanently busy session deadlocks dispose in
+// waitForIdle. Only the idle cases run here; the busy branch of reportCleanup
+// is covered directly in cleanup-report.test.ts.
+it.each([{ failsCleanup: true }, { failsCleanup: false }])(
+	'reports cleanup during Pi shutdown: failure $failsCleanup',
+	async ({ failsCleanup }) => {
 		const template = new MemoryBackend('exec');
 		const recovery = {
 			kind: 'allocation',
@@ -529,37 +531,26 @@ it.each([
 
 		await withPiRuntime([extension], async (runtime, errors) => {
 			const session = runtime.session;
-			const isIdle = vi
-				.spyOn(session, 'isIdle', 'get')
-				.mockReturnValue(!isBusy);
-			const isStreaming = vi
-				.spyOn(session, 'isStreaming', 'get')
-				.mockReturnValue(isBusy);
 
-			try {
-				await runtime.dispose();
+			await runtime.dispose();
 
-				const messages = session.messages
-					.filter((message) => message.role === 'custom')
-					.map(({ content, display }) => ({ content, display }));
-				const entries = session.sessionManager
-					.getEntries()
-					.flatMap((entry) =>
-						entry.type === 'custom' && entry.customType === 'byos-cleanup'
-							? [entry.data]
-							: []
-					);
+			const messages = session.messages
+				.filter((message) => message.role === 'custom')
+				.map(({ content, display }) => ({ content, display }));
+			const entries = session.sessionManager
+				.getEntries()
+				.flatMap((entry) =>
+					entry.type === 'custom' && entry.customType === 'byos-cleanup'
+						? [entry.data]
+						: []
+				);
 
-				expect({ disposals, errors, messages, entries }).toStrictEqual({
-					disposals: 1,
-					errors: [],
-					messages: failsCleanup && !isBusy ? [{ display: true, content }] : [],
-					entries: failsCleanup && isBusy ? [{ content }] : []
-				});
-			} finally {
-				isIdle.mockRestore();
-				isStreaming.mockRestore();
-			}
+			expect({ disposals, errors, messages, entries }).toStrictEqual({
+				disposals: 1,
+				errors: [],
+				messages: failsCleanup ? [{ display: true, content }] : [],
+				entries: []
+			});
 		});
 	}
 );

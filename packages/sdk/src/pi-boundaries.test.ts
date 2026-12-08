@@ -183,8 +183,7 @@ it('searches host content despite custom grep operations', async () => {
 					calls.push(root);
 
 					return true;
-				},
-				readFile: () => 'target-only-needle\n'
+				}
 			}
 		});
 		const host = await tool.execute('host', { pattern: 'host-only-needle' });

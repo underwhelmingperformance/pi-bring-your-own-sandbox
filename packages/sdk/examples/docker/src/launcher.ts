@@ -86,7 +86,7 @@ function launch(invocation: TargetInvocation): void {
 	let failure: LaunchFrame | undefined;
 
 	child.on('error', (error) => {
-		const code: unknown = 'code' in error ? error.code : undefined;
+		const code = 'code' in error ? error.code : undefined;
 
 		failure = {
 			kind:

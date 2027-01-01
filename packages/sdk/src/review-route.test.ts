@@ -75,7 +75,7 @@ function answer(
 	replies: readonly unknown[],
 	isAvailable = true
 ) {
-	pi.events.on(CHANNEL, (message: unknown) => {
+	pi.events.on(CHANNEL, (message) => {
 		const query = message as {
 			kind?: string;
 			sessionId?: string;

@@ -87,7 +87,7 @@ export class ShellReviewRoutes {
 				isOutside: input['execution'] === 'outside-sandbox'
 			});
 		});
-		pi.events.on(SHELL_REVIEW_CHANNEL, (message: unknown) => {
+		pi.events.on(SHELL_REVIEW_CHANNEL, (message) => {
 			if (isAvailabilityQuery(message)) {
 				if (isSelected()) {
 					message.reply();
